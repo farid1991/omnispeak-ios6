@@ -1,0 +1,81 @@
+#!/bin/sh
+# Omnispeak (iOS 6) postinst
+# All game data lives in /var/mobile/Documents/Omnispeak (never inside Omnispeak.app).
+# The .deb installs Omnispeak's own data into keen4/ keen5/ keen6e14/ keen6e15 there;
+# the user's original DOS files go into the matching folder.
+
+case "$1" in
+    configure|"") ;;
+    *) exit 0 ;;
+esac
+
+DATA_DIR="/var/mobile/Documents/Omnispeak"
+
+mkdir -p "$DATA_DIR/keen4" "$DATA_DIR/keen5" "$DATA_DIR/keen6e14" "$DATA_DIR/keen6e15"
+
+# Move DOS game files found in the data root or in legacy/wrong locations to where they belong.
+# Only GAMEMAPS / EGAGRAPH / AUDIO are moved (any case, normalised to upper case),
+# never over an existing file. Keen 6 files are left alone because v1.4 vs v1.5 is unknown.
+migrate_dos_files() {
+    SRC="$1"
+    [ -d "$SRC" ] || return 0
+    for f in "$SRC"/*; do
+        [ -f "$f" ] || continue
+        name="${f##*/}"
+        up=$(echo "$name" | tr 'a-z' 'A-Z')
+        case "$up" in
+            GAMEMAPS.CK4|EGAGRAPH.CK4|AUDIO.CK4) dest="$DATA_DIR/keen4/$up" ;;
+            GAMEMAPS.CK5|EGAGRAPH.CK5|AUDIO.CK5) dest="$DATA_DIR/keen5/$up" ;;
+            GAMEMAPS.CK6|EGAGRAPH.CK6|AUDIO.CK6) continue ;;   # v1.4 or v1.5 unknown: the user places them
+            *) continue ;;
+        esac
+        [ -e "$dest" ] || mv "$f" "$dest" 2>/dev/null || true
+    done
+    return 0
+}
+
+for OLD in \
+    "$DATA_DIR" \
+    /var/mobile/Documents/omnispeak \
+    /var/mobile/Omnispeak \
+    /var/mobile/omnispeak \
+    /var/mobile/Media/Omnispeak \
+    /var/mobile/Media/omnispeak \
+    /var/mobile/Library/Omnispeak \
+    /var/mobile/Documents
+do
+    migrate_dos_files "$OLD"
+done
+
+# Leftover data from older packages that shipped it inside the app bundle
+rm -rf /Applications/Omnispeak.app/data 2>/dev/null || true
+
+cat > "$DATA_DIR/PUT_KEEN_DATA_HERE.txt" <<'README_EOF'
+Omnispeak data folder layout (/var/mobile/Documents/Omnispeak):
+
+  keen4/     Omnispeak files (installed by the package) + YOUR DOS files
+  keen5/
+  keen6e15/  Keen 6 v1.5
+  keen6e14/  Keen 6 v1.4
+
+Copy these files from your original (EGA, v1.4) game into the matching folder:
+
+  GAMEMAPS.CKn   EGAGRAPH.CKn   AUDIO.CKn      (n = 4, 5 or 6)
+
+Then open Omnispeak and tap "Rescan".
+README_EOF
+
+# Make everything readable/writable by the app user (mobile)
+if id mobile >/dev/null 2>&1; then
+    chown -R mobile:mobile "$DATA_DIR" 2>/dev/null || true
+fi
+chmod 755 "$DATA_DIR" 2>/dev/null || true
+chmod -R u+rwX,go+rX "$DATA_DIR" 2>/dev/null || true
+
+# Refresh SpringBoard icon cache on iOS 6
+if command -v uicache >/dev/null 2>&1; then
+    su -c "/usr/bin/uicache" mobile >/dev/null 2>&1 || uicache >/dev/null 2>&1 || true
+fi
+
+echo "Omnispeak installed. Copy your Keen DOS files into $DATA_DIR/keen4|keen5|keen6e15|keen6e14"
+exit 0

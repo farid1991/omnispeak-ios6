@@ -1,0 +1,55 @@
+# ---------------------------------------------------------------------------
+# Build output (Theos)
+# ---------------------------------------------------------------------------
+/.theos/
+/obj/
+/packages/
+*.deb
+*.ipa
+
+# ---------------------------------------------------------------------------
+# Generated / downloaded by port_omnispeak_ios6.sh
+# ---------------------------------------------------------------------------
+# Upstream Omnispeak clone. The script fetches it; omnispeak.pin (tracked) records the commit.
+/omnispeak/
+# SDL 2.0.3 tarball, extracted sources, per-arch objects
+/.build_sdl2/
+# Cross-built SDL library and its headers
+/libs/
+/sdl2-ios6/
+# Source list and defines generated from upstream's Makefile
+/omnispeak_sources.mk
+# Copy of ./postinst and control that Theos packages
+/layout/DEBIAN/
+# Icons and launch image generated into Resources/ (Resources/Info.plist stays tracked)
+/Resources/Icon.png
+/Resources/Icon@2x.png
+/Resources/Icon-*.png
+/Resources/Default*.png
+
+# ---------------------------------------------------------------------------
+# Game data: provided by the user, copyrighted, never commit it
+# ---------------------------------------------------------------------------
+/data/*
+!/data/.gitkeep
+# Safety net if the files end up anywhere else in the tree
+[Gg][Aa][Mm][Ee][Mm][Aa][Pp][Ss].[Cc][Kk][456]
+[Ee][Gg][Aa][Gg][Rr][Aa][Pp][Hh].[Cc][Kk][456]
+[Aa][Uu][Dd][Ii][Oo].[Cc][Kk][456]
+
+# ---------------------------------------------------------------------------
+# Patch leftovers
+# ---------------------------------------------------------------------------
+*.orig
+*.rej
+*.bak
+
+# ---------------------------------------------------------------------------
+# Editors / OS
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/

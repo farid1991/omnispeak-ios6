@@ -1,0 +1,9 @@
+Package: com.omnispeak.keen
+Name: Omnispeak
+Depends: firmware (>= 6.0)
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Open-source Commander Keen engine (Omnispeak) ported to 32-bit iOS 6.0 with UIKit virtual gamepad overlay. Supports Episodes 4, 5, and 6 (Goodbye Galaxy & Aliens Ate My Babysitter).
+Maintainer: Farid Irwan
+Author: Farid Irwan
+Section: Games
