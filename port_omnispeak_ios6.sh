@@ -87,6 +87,34 @@ if [ -n "$TOOLCHAIN_BIN" ]; then
     export PATH="$TOOLCHAIN_BIN:$THEOS/bin:$PATH"
 fi
 
+# Theos converts Info.plist with the first "plistutil" on PATH. The copy bundled in some Theos toolchains
+# (notably on arm64 hosts) needs a libplist that may not be installed
+# ("error while loading shared libraries: libplist-2.0.so.4"), which stops "make package" with Error 127.
+# If that happens, fall back to a working system copy.
+plistutil_loads() {   # $1 = plistutil binary; succeeds unless the dynamic loader fails
+    local out
+    out="$("$1" --help 2>&1 || true)"
+    ! printf '%s' "$out" | grep -qi "error while loading shared libraries"
+}
+if command -v plistutil >/dev/null 2>&1 && ! plistutil_loads "$(command -v plistutil)"; then
+    BROKEN_PLISTUTIL="$(command -v plistutil)"
+    PLIST_SHIM="$ROOT_DIR/.build_sdl2/plist-shim"
+    FOUND_PLISTUTIL=""
+    for candidate in /usr/bin/plistutil /usr/local/bin/plistutil; do
+        if [ -x "$candidate" ] && [ "$candidate" != "$BROKEN_PLISTUTIL" ] && plistutil_loads "$candidate"; then
+            FOUND_PLISTUTIL="$candidate"
+            break
+        fi
+    done
+    if [ -z "$FOUND_PLISTUTIL" ]; then
+        die "plistutil ($BROKEN_PLISTUTIL) cannot load its libraries and no working system copy was found. Install one with: sudo apt install libplist-utils"
+    fi
+    mkdir -p "$PLIST_SHIM"
+    ln -sf "$FOUND_PLISTUTIL" "$PLIST_SHIM/plistutil"
+    export PATH="$PLIST_SHIM:$PATH"
+    log "plistutil at $BROKEN_PLISTUTIL cannot load its libraries; using $FOUND_PLISTUTIL instead."
+fi
+
 pick_tool() {
     for name in "$@"; do
         if [ -n "$TOOLCHAIN_BIN" ] && [ -x "$TOOLCHAIN_BIN/$name" ]; then
