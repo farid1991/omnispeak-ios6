@@ -174,7 +174,8 @@ fi
 # 2b. Game data is provided by the user in ./data (it is packaged into the .deb under
 #     /var/mobile/Documents/Omnispeak). Nothing is taken from omnispeak/data automatically.
 if [ ! -d "$ROOT_DIR/data" ]; then
-    die "Missing $ROOT_DIR/data - create it with keen4/ keen5/ keen6e14/ keen6e15/ (Omnispeak's own .CKn files + your GAMEMAPS/EGAGRAPH/AUDIO.CKn)."
+    log "No ./data folder: creating an empty one. The package will then contain no game data; copy it to the device later (see README)."
+    mkdir -p "$ROOT_DIR/data"
 fi
 
 # 3. Cross-compile SDL 2.0.3 static library using Theos toolchain (last SDL2 with native iOS 6 SDK support)

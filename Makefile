@@ -101,9 +101,9 @@ include $(THEOS_MAKE_PATH)/application.mk
 DATA_STAGE = $(THEOS_STAGING_DIR)/var/mobile/Documents/Omnispeak
 
 after-stage::
-	@test -d ./data || { echo "ERROR: ./data is missing. Create it with keen4/ keen5/ keen6e14/ keen6e15/ (see Makefile)."; exit 1; }
+	@mkdir -p ./data
 	@mkdir -p $(DATA_STAGE)
 	@cp -Rf ./data/. $(DATA_STAGE)/
 	@find $(DATA_STAGE) -type d -exec chmod 755 {} \;
 	@find $(DATA_STAGE) -type f -exec chmod 644 {} \;
-	@if [ -z "$$(find ./data -iname 'EPISODE.CK[456]' | head -n 1)" ]; then echo "WARNING: no EPISODE.CKn found in ./data - Omnispeak's own files are missing"; fi
+	@if [ -z "$$(find ./data -iname 'EPISODE.CK[456]' | head -n 1)" ]; then echo "NOTE: ./data has no EPISODE.CKn - the package will not contain Omnispeak's own files or any game data (build continues)."; fi
